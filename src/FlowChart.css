@@ -1,0 +1,9 @@
+.link-support {
+  color: #ffffff;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.link-support:hover {
+  color: hotpink; 
+}
