@@ -1,8 +1,8 @@
 import React from 'react';
-import FlowChart from './FlowChart'; 
+import HorizonHeroSection from './components/ui/horizon-hero-section';
 
 function App() {
-  return <FlowChart />;
+  return <HorizonHeroSection />;
 }
 
 export default App;

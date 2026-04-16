@@ -1,70 +1,106 @@
-# Getting Started with Create React App
+# Grid Dashboard
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This is a Create React App dashboard rendered with React Flow and deployed to Kubernetes behind `grid.d2-india.com`.
 
-## Available Scripts
+## Local Development
 
-In the project directory, you can run:
+Install dependencies and start the dev server:
 
-### `npm start`
+```bash
+npm start
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Create a production build:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npm run build
+```
 
-### `npm test`
+## Site Node Configuration
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Website nodes can be configured in two ways:
 
-### `npm run build`
+1. `REACT_APP_SITE_URLS` for a simple plain-text domain list.
+2. `REACT_APP_SITE_NODES` for full JSON control.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Simple domain list
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Use `REACT_APP_SITE_URLS` when you only need clickable site nodes. Paste domains or URLs separated by commas, spaces, or new lines. Bare domains automatically get `https://`.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Example:
 
-### `npm run eject`
+```dotenv
+REACT_APP_SITE_URLS=registryui.d2-india.com,hb-registry.d2-india.com,kong.d2-india.com
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+The app automatically derives:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- `id` from the hostname prefix
+- `label` from the hostname prefix
+- `url` from the domain or URL you provided
+- `order` from list order
+- `position` from the built-in auto layout
+- `badge`: `↳` for the first item, `✔` for the rest
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Advanced JSON config
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Use `REACT_APP_SITE_NODES` when you need custom labels, explicit positions, badges, or ordering.
 
-## Learn More
+Each item supports:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+- `id`: unique node id
+- `label`: text shown on the node
+- `url`: link opened from the node
+- `order`: controls rendering and edge order
+- `position.x` and `position.y`: explicit node coordinates
+- `x` and `y`: accepted as a shorthand alternative to `position`
+- `badge`: optional marker text, defaults to `✔`
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Example:
 
-### Code Splitting
+```json
+[
+  {
+    "id": "registry-ui",
+    "label": "R E G I S T R Y  U I",
+    "url": "https://registryui.d2-india.com",
+    "order": 1,
+    "position": { "x": 0, "y": 360 },
+    "badge": "↳"
+  },
+  {
+    "id": "hb-registry",
+    "label": "H B  R E G I S T R Y",
+    "url": "https://hb-registry.d2-india.com",
+    "order": 2,
+    "position": { "x": 200, "y": 460 }
+  }
+]
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+If `position` is omitted, the app auto-places nodes using the configured `order`.
 
-### Analyzing the Bundle Size
+To update production config:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+1. Copy [.env.production.example](/dd/home/balajid/git/grid2/reactflow-dashboard/.env.production.example) to `.env.production`.
+2. Edit `REACT_APP_SITE_URLS` for the simple format, or `REACT_APP_SITE_NODES` for the advanced format.
+3. Rebuild and redeploy.
 
-### Making a Progressive Web App
+Important: Create React App embeds env values at build time. Changing `.env.production` does nothing until you rebuild and redeploy. If both env vars are set, valid `REACT_APP_SITE_NODES` JSON takes precedence.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## Deployment
 
-### Advanced Configuration
+The Kubernetes deployment is managed by:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+- [manifests/grid-deployment.yaml](/dd/home/balajid/git/grid2/reactflow-dashboard/manifests/grid-deployment.yaml)
+- [manifests/grid-service.yaml](/dd/home/balajid/git/grid2/reactflow-dashboard/manifests/grid-service.yaml)
+- [manifests/grid-ingress.yaml](/dd/home/balajid/git/grid2/reactflow-dashboard/manifests/grid-ingress.yaml)
+- [scripts/deploy-k8s-static.sh](/dd/home/balajid/git/grid2/reactflow-dashboard/scripts/deploy-k8s-static.sh)
 
-### Deployment
+Deploy with:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+```bash
+scripts/deploy-k8s-static.sh
+```
 
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The deploy script builds the app, refreshes the `grid-static-assets` ConfigMap, and rolls the `grid-app` deployment.

@@ -16,10 +16,33 @@ spec:
     spec:
       containers:
         - name: grid
-          image: balajidd/grid:1.1.0
+          image: nginx:alpine
           ports:
             - containerPort: 80
           resources:
             limits:
               memory: "256Mi"
               cpu: "500m"
+          volumeMounts:
+            - name: grid-static-assets
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+      volumes:
+        - name: grid-static-assets
+          configMap:
+            name: grid-static-assets
+            items:
+              - key: index.html
+                path: index.html
+              - key: manifest.json
+                path: manifest.json
+              - key: robots.txt
+                path: robots.txt
+              - key: favicon.ico
+                path: favicon.ico
+              - key: main.css
+                path: static/css/main.css
+              - key: main.js
+                path: static/js/main.js
+              - key: main.js.LICENSE.txt
+                path: static/js/main.js.LICENSE.txt
