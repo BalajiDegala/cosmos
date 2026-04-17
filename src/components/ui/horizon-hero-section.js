@@ -11,8 +11,8 @@ import { siteNodes } from '../../siteNodesConfig';
 gsap.registerPlugin(ScrollTrigger);
 
 const SITE_META = {
-  'registry-ui': { title: 'Registry UI', section: 'workspace' },
-  'hb-docs': { title: 'HB Docs', section: 'workspace' },
+  'registry-ui': { title: 'DDHub', section: 'workspace' },
+  'hb-docs': { title: 'Docs', section: 'workspace' },
   'hb-registry': { title: 'HB Registry', section: 'workspace' },
   kong: { title: 'Kong', section: 'gateway' },
   supastudio: { title: 'SupaStudio', section: 'observability' },

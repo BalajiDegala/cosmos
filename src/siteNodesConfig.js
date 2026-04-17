@@ -1,7 +1,7 @@
 const DEFAULT_SITE_NODES = [
   {
     id: 'registry-ui',
-    name: 'Registry UI',
+    name: 'DDHub',
     label: 'R E G I S T R Y  U I',
     url: 'http://registryui.d2-india.com',
     order: 1,
@@ -11,7 +11,7 @@ const DEFAULT_SITE_NODES = [
   },
   {
     id: 'hb-docs',
-    name: 'HB Docs',
+    name: 'Docs',
     label: 'H B - D O C S',
     url: 'http://hb-docs.d2-india.com',
     order: 2,
@@ -61,7 +61,7 @@ const DEFAULT_SITE_NODES = [
   },
   {
     id: 'ayon',
-    name: 'HB InOrg',
+    name: 'Ayon',
     label: 'H B  I N O R G',
     url: 'http://hb-inorg.d2-india.com',
     order: 7,
@@ -71,7 +71,7 @@ const DEFAULT_SITE_NODES = [
   },
   {
     id: 'keycloak',
-    name: 'HB IAM',
+    name: 'Keycloak',
     label: 'H B  I A M',
     url: 'http://hb-iam.d2-india.com',
     order: 8,

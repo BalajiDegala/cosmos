@@ -4,7 +4,7 @@ import { siteNodes } from './siteNodesConfig';
 
 const SITE_META = {
   'registry-ui': {
-    title: 'Registry UI',
+    title: 'DDHub',
     section: 'gateway',
     eyebrow: 'Image Access',
   },
@@ -44,7 +44,7 @@ const SITE_META = {
     eyebrow: 'API Edge',
   },
   keycloak: {
-    title: 'HB IAM',
+    title: 'Keycloak',
     section: 'workspace',
     eyebrow: 'Identity',
   },

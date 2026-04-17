@@ -2,7 +2,7 @@ window.__GRID_DASHBOARD_CONFIG__ = {
   siteNodes: [
     {
       id: 'registry-ui',
-      name: 'Registry UI',
+      name: 'DDHub',
       url: 'http://registryui.d2-india.com',
       order: 1,
       section: 'workspace',
@@ -10,7 +10,7 @@ window.__GRID_DASHBOARD_CONFIG__ = {
     },
     {
       id: 'hb-docs',
-      name: 'HB Docs',
+      name: 'Docs',
       url: 'http://hb-docs.d2-india.com',
       order: 2,
       section: 'workspace',
@@ -45,14 +45,14 @@ window.__GRID_DASHBOARD_CONFIG__ = {
     },
     {
       id: 'ayon',
-      name: 'HB InOrg',
+      name: 'Ayon',
       url: 'http://hb-inorg.d2-india.com',
       order: 7,
       section: 'gateway',
     },
     {
       id: 'keycloak',
-      name: 'HB IAM',
+      name: 'Keycloak',
       url: 'http://hb-iam.d2-india.com',
       order: 8,
       section: 'workspace',

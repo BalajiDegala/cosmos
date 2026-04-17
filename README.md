@@ -39,7 +39,7 @@ window.__GRID_DASHBOARD_CONFIG__ = {
   siteNodes: [
     {
       id: 'registry-ui',
-      name: 'Registry UI',
+      name: 'DDHub',
       url: 'http://registryui.d2-india.com',
       order: 1,
       section: 'workspace',
