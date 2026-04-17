@@ -590,10 +590,6 @@ export function HorizonHeroSection() {
     const initialTargets = [tileRef.current, titleRef.current, subtitleRef.current, scrollProgressRef.current]
       .filter(Boolean);
 
-    if (cardsRef.current) {
-      initialTargets.push(cardsRef.current);
-    }
-
     gsap.set(initialTargets, { autoAlpha: 1 });
 
     const timeline = gsap.timeline();
@@ -630,20 +626,6 @@ export function HorizonHeroSection() {
           ease: 'power3.out',
         },
         '-=0.75'
-      );
-    }
-
-    if (cardsRef.current) {
-      timeline.from(
-        cardsRef.current.querySelectorAll('.launch-link'),
-        {
-          y: 24,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: 'power2.out',
-        },
-        '-=0.4'
       );
     }
 
@@ -753,10 +735,13 @@ export function HorizonHeroSection() {
     }
 
     if (cardsRef.current) {
+      const launchLinks = cardsRef.current.querySelectorAll('.launch-link');
+
+      gsap.killTweensOf(launchLinks);
       gsap.set(cardsRef.current, { autoAlpha: 1 });
 
       timeline.fromTo(
-        cardsRef.current.querySelectorAll('.launch-link'),
+        launchLinks,
         { opacity: 0, y: 22 },
         {
           opacity: 1,
@@ -764,6 +749,10 @@ export function HorizonHeroSection() {
           duration: 0.5,
           stagger: 0.06,
           ease: 'power2.out',
+          overwrite: 'auto',
+          onComplete: () => {
+            gsap.set(launchLinks, { opacity: 1, y: 0 });
+          },
         },
         0.08
       );
