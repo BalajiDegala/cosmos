@@ -18,7 +18,50 @@ npm run build
 
 ## Site Node Configuration
 
-Website nodes can be configured in two ways:
+Website nodes are now configured at runtime from `runtime-config.js`. In Kubernetes,
+that file is provided by [manifests/grid-runtime-config.yaml](/dd/home/balajid/git/grid2/reactflow-dashboard/manifests/grid-runtime-config.yaml), so you can change website names,
+URLs, order, and grouping without editing React code.
+
+Each configured site supports:
+
+- `id`: unique site id
+- `name`: website name shown in the portal
+- `url`: link opened from the portal
+- `order`: controls display order
+- `section`: one of `gateway`, `observability`, or `workspace`
+- `badge`: optional marker for the legacy React Flow view
+- `position`: optional legacy React Flow coordinates
+
+Example:
+
+```js
+window.__GRID_DASHBOARD_CONFIG__ = {
+  siteNodes: [
+    {
+      id: 'registry-ui',
+      name: 'Registry UI',
+      url: 'http://registryui.d2-india.com',
+      order: 1,
+      section: 'workspace',
+      badge: '↳',
+    },
+  ],
+};
+```
+
+For Kubernetes, edit the `runtime-config.js` value inside:
+
+```bash
+manifests/grid-runtime-config.yaml
+```
+
+Then redeploy:
+
+```bash
+scripts/deploy-k8s-static.sh
+```
+
+The older Create React App environment variables still work as fallback options:
 
 1. `REACT_APP_SITE_URLS` for a simple plain-text domain list.
 2. `REACT_APP_SITE_NODES` for full JSON control.
@@ -80,18 +123,25 @@ Example:
 
 If `position` is omitted, the app auto-places nodes using the configured `order`.
 
-To update production config:
-
-1. Copy [.env.production.example](/dd/home/balajid/git/grid2/reactflow-dashboard/.env.production.example) to `.env.production`.
-2. Edit `REACT_APP_SITE_URLS` for the simple format, or `REACT_APP_SITE_NODES` for the advanced format.
-3. Rebuild and redeploy.
-
-Important: Create React App embeds env values at build time. Changing `.env.production` does nothing until you rebuild and redeploy. If both env vars are set, valid `REACT_APP_SITE_NODES` JSON takes precedence.
+Important: Runtime config has precedence over the `REACT_APP_*` fallback values.
 
 ## Deployment
 
+The Docker image is built from [Dockerfile](/dd/home/balajid/git/grid2/reactflow-dashboard/Dockerfile). The default deploy image is:
+
+```bash
+docker.io/balajidd/grid-dashboard:v1.0.0
+```
+
+Override it for one deploy with:
+
+```bash
+GRID_IMAGE=docker.io/balajidd/grid-dashboard:v1.0.1 scripts/deploy-k8s-static.sh
+```
+
 The Kubernetes deployment is managed by:
 
+- [manifests/grid-runtime-config.yaml](/dd/home/balajid/git/grid2/reactflow-dashboard/manifests/grid-runtime-config.yaml)
 - [manifests/grid-deployment.yaml](/dd/home/balajid/git/grid2/reactflow-dashboard/manifests/grid-deployment.yaml)
 - [manifests/grid-service.yaml](/dd/home/balajid/git/grid2/reactflow-dashboard/manifests/grid-service.yaml)
 - [manifests/grid-ingress.yaml](/dd/home/balajid/git/grid2/reactflow-dashboard/manifests/grid-ingress.yaml)
@@ -103,4 +153,4 @@ Deploy with:
 scripts/deploy-k8s-static.sh
 ```
 
-The deploy script builds the app, refreshes the `grid-static-assets` ConfigMap, and rolls the `grid-app` deployment.
+The deploy script builds the Docker image, pushes it, applies the runtime config, and rolls the `grid-app` deployment.

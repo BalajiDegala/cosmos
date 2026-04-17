@@ -1,85 +1,107 @@
 const DEFAULT_SITE_NODES = [
   {
-    id: 'ddhub',
+    id: 'registry-ui',
+    name: 'Registry UI',
     label: 'R E G I S T R Y  U I',
     url: 'http://registryui.d2-india.com',
     order: 1,
+    section: 'workspace',
     position: { x: 0, y: 360 },
     badge: '↳',
   },
   {
-    id: 'DOCS',
+    id: 'hb-docs',
+    name: 'HB Docs',
     label: 'H B - D O C S',
     url: 'http://hb-docs.d2-india.com',
     order: 2,
+    section: 'workspace',
     position: { x: 200, y: 460 },
     badge: '✔',
   },
   {
     id: 'kong',
+    name: 'Kong',
     label: 'K O N G',
     url: 'http://kong.d2-india.com',
     order: 3,
+    section: 'gateway',
     position: { x: 400, y: 360 },
     badge: '✔',
   },
   {
     id: 'supastudio',
+    name: 'SupaStudio',
     label: 'S U P A S T U D I O',
     url: 'http://supastudio.d2-india.com',
     order: 4,
+    section: 'observability',
     position: { x: 600, y: 460 },
     badge: '✔',
   },
   {
     id: 'grafana',
+    name: 'Grafana',
     label: 'G R A F A N A',
     url: 'http://grafana.d2-india.com',
     order: 5,
+    section: 'observability',
     position: { x: 800, y: 360 },
     badge: '✔',
   },
   {
     id: 'prometheus',
+    name: 'Prometheus',
     label: 'P R O M E T H E U S',
     url: 'http://prometheus.d2-india.com',
     order: 6,
+    section: 'observability',
     position: { x: 1000, y: 460 },
     badge: '✔',
   },
   {
     id: 'ayon',
+    name: 'HB InOrg',
     label: 'H B  I N O R G',
     url: 'http://hb-inorg.d2-india.com',
     order: 7,
+    section: 'gateway',
     position: { x: 1200, y: 360 },
     badge: '✔',
   },
   {
     id: 'keycloak',
+    name: 'HB IAM',
     label: 'H B  I A M',
     url: 'http://hb-iam.d2-india.com',
     order: 8,
+    section: 'workspace',
     position: { x: 1400, y: 460 },
     badge: '✔',
   },
   {
     id: 'alertmanager',
+    name: 'Alertmanager',
     label: 'A L E R T M A N A G E R',
     url: 'http://alertmanager.d2-india.com',
     order: 9,
+    section: 'observability',
     position: { x: 1600, y: 360 },
     badge: '✔',
   },
   {
     id: 'matrix',
+    name: 'Matrix',
     label: 'M A T R I X',
     url: 'http://matrix.d2-india.com',
     order: 10,
+    section: 'workspace',
     position: { x: 1800, y: 460 },
     badge: '✔',
   },
 ];
+
+const VALID_SECTIONS = new Set(['gateway', 'observability', 'workspace']);
 
 const AUTO_LAYOUT = {
   startX: 0,
@@ -123,6 +145,22 @@ function formatSiteLabel(siteName) {
     .replace(/-/g, ' ')
     .split('')
     .join(' ');
+}
+
+function getStringValue(...values) {
+  const value = values.find((candidate) => typeof candidate === 'string' && candidate.trim());
+
+  return value ? value.trim() : '';
+}
+
+function normalizeSection(section) {
+  if (typeof section !== 'string') {
+    return 'workspace';
+  }
+
+  const normalizedSection = section.trim().toLowerCase();
+
+  return VALID_SECTIONS.has(normalizedSection) ? normalizedSection : 'workspace';
 }
 
 function sanitizeSiteId(siteId) {
@@ -170,20 +208,25 @@ function normalizeSiteNode(rawNode, index) {
     return null;
   }
 
-  const id = typeof rawNode.id === 'string' ? rawNode.id.trim() : '';
-  const label = typeof rawNode.label === 'string' ? rawNode.label.trim() : '';
+  const rawName = getStringValue(rawNode.name, rawNode.title, rawNode.label, rawNode.id);
+  const id = getStringValue(rawNode.id, sanitizeSiteId(rawName));
+  const name = rawName || id;
+  const label = getStringValue(rawNode.label, formatSiteLabel(name));
   const parsedUrl = normalizeSiteUrl(rawNode.url);
   const url = parsedUrl ? parsedUrl.toString() : '';
 
-  if (!id || !label || !url) {
+  if (!id || !name || !label || !url) {
     return null;
   }
 
   return {
     id,
+    name,
+    title: getStringValue(rawNode.title, rawNode.name, rawNode.label, id),
     label,
     url,
     order: isFiniteNumber(rawNode.order) ? rawNode.order : index + 1,
+    section: normalizeSection(rawNode.section),
     position: getPosition(rawNode, index),
     badge: typeof rawNode.badge === 'string' && rawNode.badge.trim()
       ? rawNode.badge.trim()
@@ -259,9 +302,12 @@ function parsePlainTextSiteList(rawConfig) {
 
       return {
         id: siteId,
+        name: siteName,
+        title: siteName,
         label: formatSiteLabel(siteName),
         url: parsedUrl.toString(),
         order: index + 1,
+        section: 'workspace',
         position: getAutoPosition(index),
         badge: index === 0 ? '↳' : '✔',
       };
@@ -269,7 +315,33 @@ function parsePlainTextSiteList(rawConfig) {
     .filter(Boolean);
 }
 
-function parseSiteNodesConfig(rawJsonConfig, rawListConfig) {
+function getRuntimeConfig() {
+  if (typeof window === 'undefined' || !window.__GRID_DASHBOARD_CONFIG__) {
+    return {};
+  }
+
+  return window.__GRID_DASHBOARD_CONFIG__;
+}
+
+function parseSiteNodesConfig(runtimeConfig, rawJsonConfig, rawListConfig) {
+  if (Array.isArray(runtimeConfig.siteNodes)) {
+    const runtimeSiteNodes = dedupeSiteNodes(
+      runtimeConfig.siteNodes
+        .map((rawNode, index) => normalizeSiteNode(rawNode, index))
+        .filter(Boolean)
+    ).sort((left, right) => left.order - right.order);
+
+    if (runtimeSiteNodes.length > 0) {
+      return runtimeSiteNodes;
+    }
+  }
+
+  const runtimeSiteList = parsePlainTextSiteList(runtimeConfig.siteUrls);
+
+  if (runtimeSiteList.length > 0) {
+    return runtimeSiteList;
+  }
+
   const jsonSiteNodes = parseJsonSiteNodesConfig(rawJsonConfig);
 
   if (jsonSiteNodes.length > 0) {
@@ -282,6 +354,7 @@ function parseSiteNodesConfig(rawJsonConfig, rawListConfig) {
 }
 
 export const siteNodes = parseSiteNodesConfig(
+  getRuntimeConfig(),
   process.env.REACT_APP_SITE_NODES,
   process.env.REACT_APP_SITE_URLS
 );

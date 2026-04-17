@@ -16,7 +16,8 @@ spec:
     spec:
       containers:
         - name: grid
-          image: nginx:alpine
+          image: docker.io/balajidd/grid-dashboard:v1.0.0
+          imagePullPolicy: Always
           ports:
             - containerPort: 80
           resources:
@@ -24,25 +25,14 @@ spec:
               memory: "256Mi"
               cpu: "500m"
           volumeMounts:
-            - name: grid-static-assets
-              mountPath: /usr/share/nginx/html
+            - name: grid-runtime-config
+              mountPath: /usr/share/nginx/html/runtime-config.js
+              subPath: runtime-config.js
               readOnly: true
       volumes:
-        - name: grid-static-assets
+        - name: grid-runtime-config
           configMap:
-            name: grid-static-assets
+            name: grid-runtime-config
             items:
-              - key: index.html
-                path: index.html
-              - key: manifest.json
-                path: manifest.json
-              - key: robots.txt
-                path: robots.txt
-              - key: favicon.ico
-                path: favicon.ico
-              - key: main.css
-                path: static/css/main.css
-              - key: main.js
-                path: static/js/main.js
-              - key: main.js.LICENSE.txt
-                path: static/js/main.js.LICENSE.txt
+              - key: runtime-config.js
+                path: runtime-config.js

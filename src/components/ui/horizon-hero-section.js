@@ -12,6 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const SITE_META = {
   'registry-ui': { title: 'Registry UI', section: 'workspace' },
+  'hb-docs': { title: 'HB Docs', section: 'workspace' },
   'hb-registry': { title: 'HB Registry', section: 'workspace' },
   kong: { title: 'Kong', section: 'gateway' },
   supastudio: { title: 'SupaStudio', section: 'observability' },
@@ -60,6 +61,13 @@ function toTitleCase(value) {
 function getSiteMeta(siteNode) {
   const siteMeta = SITE_META[siteNode.id];
 
+  if (siteNode.title || siteNode.name || siteNode.section) {
+    return {
+      title: siteNode.title || siteNode.name || siteMeta?.title || toTitleCase(siteNode.id),
+      section: siteNode.section || siteMeta?.section || 'workspace',
+    };
+  }
+
   if (siteMeta) {
     return siteMeta;
   }
@@ -87,6 +95,10 @@ function buildSections() {
 
   siteNodes.forEach((siteNode) => {
     const siteMeta = getSiteMeta(siteNode);
+
+    if (!groupedSites[siteMeta.section]) {
+      groupedSites[siteMeta.section] = groupedSites.workspace;
+    }
 
     groupedSites[siteMeta.section].push({
       id: siteNode.id,

@@ -212,7 +212,7 @@
   color: #ffffff;
 }
 
-.launch-link[data-site-id='DOCS'] {
+.launch-link[data-site-id='hb-docs'] {
   color: #ffffff;
 }
 
@@ -220,7 +220,7 @@
   color: #ffffff;
 }
 
-.hero-container[data-section='workspace'] .launch-link[data-site-id='DOCS'],
+.hero-container[data-section='workspace'] .launch-link[data-site-id='hb-docs'],
 .hero-container[data-section='workspace'] .launch-link[data-site-id='matrix'] {
   color: #ffffff;
 }
