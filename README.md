@@ -1,6 +1,6 @@
-# Grid Dashboard
+# Cosmos Dashboard
 
-This is a Create React App dashboard rendered with React Flow and deployed to Kubernetes behind `grid.d2-india.com`.
+This is a Create React App dashboard rendered with React Flow and deployed to Kubernetes behind `cosmos.d2-india.com`.
 
 ## Local Development
 

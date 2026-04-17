@@ -136,7 +136,7 @@ export default function PortalLanding() {
   return (
     <div className="portal-shell">
       <header className="portal-topbar">
-        <a className="portal-brand" href="#top">Grid Portal</a>
+        <a className="portal-brand" href="#top">Cosmos</a>
         <nav className="portal-nav" aria-label="Portal sections">
           {portalSections.map((section) => (
             <a key={section.id} href={`#${section.id}`}>

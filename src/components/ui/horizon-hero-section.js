@@ -127,7 +127,7 @@ export function HorizonHeroSection() {
   const titleRef = useRef(null);
   const subtitleRef = useRef(null);
   const scrollProgressRef = useRef(null);
-  const menuRef = useRef(null);
+  const tileRef = useRef(null);
   const cardsRef = useRef(null);
 
   const smoothCameraPos = useRef({ x: 0, y: 30, z: 300 });
@@ -587,7 +587,7 @@ export function HorizonHeroSection() {
       return undefined;
     }
 
-    const initialTargets = [menuRef.current, titleRef.current, subtitleRef.current, scrollProgressRef.current]
+    const initialTargets = [tileRef.current, titleRef.current, subtitleRef.current, scrollProgressRef.current]
       .filter(Boolean);
 
     if (cardsRef.current) {
@@ -598,10 +598,10 @@ export function HorizonHeroSection() {
 
     const timeline = gsap.timeline();
 
-    timeline.from(menuRef.current, {
-      x: -100,
+    timeline.from(tileRef.current, {
+      x: -28,
       opacity: 0,
-      duration: 0.9,
+      duration: 0.7,
       ease: 'power3.out',
     });
 
@@ -776,6 +776,12 @@ export function HorizonHeroSection() {
 
   const activeSection = sections[currentSection] || sections[0];
   const showLaunchGrid = activeSection.sites.length > 0;
+  const handleCosmosClick = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  };
 
   return (
     <div ref={containerRef} className="hero-container cosmos-style" data-section={activeSection.key}>
@@ -785,13 +791,28 @@ export function HorizonHeroSection() {
       <div className="hero-horizon" aria-hidden="true" />
       <div className="hero-beam" aria-hidden="true" />
 
-      <div ref={menuRef} className="side-menu" style={{ visibility: 'hidden' }}>
-        <div className="menu-icon" aria-hidden="true">
+      <button
+        ref={tileRef}
+        type="button"
+        className="corner-tile"
+        style={{ visibility: 'hidden' }}
+        onClick={handleCosmosClick}
+        aria-label="Go to first page"
+      >
+        <div className="corner-mark" aria-hidden="true">
           <span />
           <span />
           <span />
         </div>
-      </div>
+        <span className="corner-title" aria-label="Cosmos">
+          <span>C</span>
+          <span>O</span>
+          <span>S</span>
+          <span>M</span>
+          <span>O</span>
+          <span>S</span>
+        </span>
+      </button>
 
       <div className="hero-overlay">
         <div className="hero-content cosmos-content">
