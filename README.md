@@ -58,6 +58,9 @@ manifests/grid-runtime-config.yaml
 Then redeploy:
 
 ```bash
+
+GRID_BUILD_IMAGE=false 
+GRID_PUSH_IMAGE=false 
 scripts/deploy-k8s-static.sh
 ```
 
